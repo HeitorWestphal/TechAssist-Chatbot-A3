@@ -4,14 +4,15 @@ DISCIPLINA DE INTELIGÊNCIA ARTIFICIAL — AVALIAÇÃO A3 (40 PONTOS)
 
 # TECHASSIST: DESENVOLVIMENTO DE UM CHATBOT DE TRIAGEM E SUPORTE DE TI NÍVEL 1 COM PROCESSAMENTO DE LINGUAGEM NATURAL E BENCHMARK CIENTÍFICO DE ARQUITETURAS
 
-Equipe: TechAssist AI Solutions
+Equipe: TechAssist AI Solutions | Turma: Inteligência Artificial (Quarta-feira)
 Autores:
 • Heitor Della Barba Westphal (RA: 1072410915) — Líder de Equipe / Engenharia de PLN e Arquitetura de IA (@HeitorWestphal)
 • Bruno Hudson Siebert Costa (RA: 1072419878) — Engenharia de Dados, Persistência Relacional SQLite e DevOps (@BHSC1)
 • Ian Santiago Silveira (RA: 1072410937) — Motor de Diálogo Conversacional e Gestão de Sessões Multi-Turnos (@SantiagoIanS)
 • João Víctor Muniz da Silva (RA: 1072413992) — API RESTful Corporativa, Swagger UI e Validação Experimental (@Muniz2504)
 Repositório: https://github.com/HeitorWestphal/TechAssist-Chatbot-A3
-Data de Entrega: Novembro de 2026
+Vídeo Demonstrativo: https://youtu.be/INSERIR_LINK_APOS_UPLOAD (arquivo local pronto em Demo_TechAssist_A3.mp4)
+Data de Apresentação e Entrega Final: 02 de Dezembro de 2026
 
 
 # 1. Introdução e Definição do Problema
@@ -28,15 +29,27 @@ Objetivo Geral e Delimitação de Escopo: O objetivo central deste projeto integ
 
 ## 2.1 Demandas Atendidas e Intenções Mapeadas
 
-Foram modeladas formalmente 8 intenções conversacionais completas, superando amplamente o requisito mínimo institucional de 3 categorias:
+Foram modeladas formalmente **8 intenções conversacionais completas**, superando o requisito mínimo institucional de 3 categorias:
+• **1. `redefinicao_senha`:** Reset de senha corporativa, conta bloqueada no Windows/Active Directory e autenticação MFA.
+• **2. `problema_vpn_acesso`:** Falhas de conexão VPN (FortiClient/AnyConnect), gateway remoto e expiração de token.
+• **3. `lentidao_sistema`:** Diagnóstico inicial de consumo elevado de CPU/memória RAM, disco e travamentos na estação.
+• **4. `instalacao_software`:** Orientação sobre catálogo de aplicativos homologados (VSCode, Office, Docker, Python) e permissões.
+• **5. `abertura_chamado`:** Fluxo multi-turnos em máquina de estados (`AWAITING_TICKET_DETAILS`) com gravação em SQLite e protocolo `#TK-XXXXX`.
+• **6. `horario_suporte`:** Informações sobre expediente N1, SLA de atendimento e plantão emergencial N2/N3.
+• **7. `saudacao`:** Recepção conversacional, apresentação do escopo de TI e sugestões rápidas de autoatendimento.
+• **8. `fora_escopo`:** Classe explícita de abstenção segura (culinária, esportes, economia, hardware crítico fora do N1) evitando alucinações.
+
+Fluxo do Usuário e Requisitos Funcionais: Ao enviar uma mensagem pela interface Web (`/api/chat`) ou terminal (`src/cli.py`), o texto percorre: entrada $\rightarrow$ pré-processamento e guardrails LGPD/SQLi $\rightarrow$ vetorização e classificação híbrida $\rightarrow$ verificação do limiar ($\theta = 0.38$) $\rightarrow$ entrega do procedimento da base de conhecimento ou transição interativa para abertura de chamado N2.
 
 
 # 3. Dados e Conhecimento: Curadoria, Preparação e Governança
 
 
-## 3.1 Criação da Base de Conhecimento e Corpus de Treinamento
+## 3.1 Criação da Base de Conhecimento, Corpus, Privacidade e Vieses
 
-A base de conhecimento (data/knowledge_base.json) foi construída em formato semiestruturado JSON, desacoplando os procedimentos operacionais do código da aplicação. O corpus de treinamento (data/training_dataset.csv) conta com mais de 100 exemplos balanceados, respeitando a LGPD com dados totalmente fictícios.
+Origem e Estrutura: A base de conhecimento (`data/knowledge_base.json`) foi concebida pela equipe em formato semiestruturado JSON, desacoplando respostas, links internos fictícios e ações sugeridas da lógica de inferência. O corpus supervisionado (`data/training_dataset.csv`) reúne **110 exemplos rotulados** distribuídos entre as 8 classes, enquanto a validação formal e o estresse utilizam conjuntos disjuntos (`data/test_dataset.csv` com 25 casos e `data/stress_test_dataset.csv` com 60 casos, interseção zero com o treino).
+
+Privacidade e Possíveis Vieses: Nenhum dado pessoal real (CPF, senhas, chamados reais de empresas) integra os datasets; todos os protocolos (`#TK-XXXXX`) e portais são simulados, reforçados em tempo de execução por mascaramento automático em `src/security_guardrails.py` em conformidade com a LGPD. Como viés conhecido da curadoria inicial, o corpus de treinamento privilegia formulações técnicas padrão em português, apresentando menor cobertura léxica para gírias coloquiais regionais e abreviações informais — limitação endereçada pelo corretor de Levenshtein e pela fila de aprendizado ativo (RLHF).
 
 
 ## 3.2 Pipeline de Pré-Processamento Textual em PLN e Corretor de Levenshtein
@@ -100,7 +113,9 @@ Figura 13 — Curva de Aprendizado e Eficiência Amostral (Treino vs. Validaçã
 Os resultados evidenciam que o modelo atinge estabilidade a partir de ~60 amostras, comprovando a viabilidade de implantação rápida sem a necessidade de corpora gigantescos ou anotações onerosas.
 
 
-## 4.6 Avaliação Multicritério AHP e Teste de Estresse sob Carga
+## 4.6 Avaliação Multicritério AHP, Teste de Estresse e Validação Cruzada
+
+Para justificar a escolha arquitetural além da acurácia bruta, avaliamos os quatro paradigmas sob **6 critérios ponderados (AHP)**: acurácia no domínio, resiliência fora de escopo (OOD), interpretabilidade (XAI), calibração de probabilidades, velocidade sub-milissegundo e manutenibilidade. Em seguida, submetemos o servidor a testes de concorrência multithread (atingindo throughput superior a 1.800 RPS com latências p50/p95/p99 sub-milissegundo em inferência local) e aplicamos validação cruzada estratificada 5-Fold para medir estabilidade entre partições.
 
 Figura 9 — Análise Multicritério de Decisão Arquitetural (Radar de Trade-offs AHP).
 
@@ -126,7 +141,16 @@ Figura 16 — Diagrama de Confiabilidade e Expected Calibration Error (ECE = 0.2
 
 # 5. Implementação e Organização do Código-Fonte
 
-O projeto foi construído em Python 3.11 com arquitetura modular desacoplada: src/nlp_preprocessor.py, src/intent_classifier.py, src/bot_engine.py, src/database.py, src/app_web.py, src/mcp_server.py, src/cli.py, src/evaluate.py e src/benchmark.py. A execução pode ser realizada via interface gráfica Web com telemetria em tempo real (./iniciar_web.sh), terminal interativo (./iniciar_terminal.sh) ou servidor de protocolo MCP JSON-RPC 2.0.
+O projeto foi implementado em **Python 3.11** com arquitetura modular desacoplada e zero dependência de chaves de API pagas ou conexão externa:
+• **`src/nlp_preprocessor.py`:** Normalização Unicode NFKD, higienização via expressões regulares, filtragem seletiva de stopwords (mantendo negações como `nao` e `sem`) e corretor ortográfico por Distância de Levenshtein (`<= 2` sobre vocabulário canônico de TI).
+• **`src/intent_classifier.py`:** Classe autoral `IntentClassifier` combinando `TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)`, `LogisticRegression(C=3.0, class_weight='balanced')`, similaridade de cosseno máxima contra a matriz de treino, regra determinística de fallback ($\theta = 0.38$) e método `explain()` para explicabilidade (XAI).
+• **`src/bot_engine.py`:** Orquestrador conversacional (`BotEngine`) com máquina de estados multi-turnos para coleta de detalhes e abertura automática de chamados N2 (`#TK-XXXXX`).
+• **`src/database.py`:** Camada relacional SQLite (`data/techassist.db`) com tabelas `tickets` e `active_learning_feedback`, CRUD ITIL v4 e prevenção de colisão de protocolos.
+• **`src/security_guardrails.py`:** Sanitização de CPF, cartões e senhas (LGPD), além de bloqueio contra injeções SQL (`DROP TABLE`, `UNION SELECT`) e manipulações de prompt.
+• **`src/app_web.py` e `src/templates/index.html`:** API REST Flask (Swagger OpenAPI 3.0 em `/docs`, exportador `/metrics` Prometheus, `/api/chat`, `/api/explain`, `/api/config/threshold`, `/api/active-learning/*` e `/api/run-tests-live`) e interface Web responsiva com telemetria Chart.js.
+• **`src/mcp_server.py`, `src/bm25_retriever.py`, `src/benchmark.py` e `src/rigor_estatistico.py`:** Servidor MCP (JSON-RPC 2.0 via Stdio para Claude Code/Cursor/Codex), comparador Okapi BM25 vs TF-IDF e pipelines de benchmark e inferência Bootstrap / Risco × Cobertura.
+
+Execução Simplificada: O projeto pode ser iniciado localmente com um comando via `./iniciar_web.sh` (macOS/Linux) ou `iniciar_web.bat` (Windows), pelo terminal com `./iniciar_terminal.sh` / `iniciar_terminal.bat`, ou via `docker-compose up --build`. A suite automatizada possui **54 testes PyTest (100% aprovados)**.
 
 
 # 6. Experimentos, Avaliação e Análise Crítica de Resultados
@@ -134,7 +158,7 @@ O projeto foi construído em Python 3.11 com arquitetura modular desacoplada: sr
 
 ## 6.1 Metodologia Experimental e Resultados Consolidados (R5 e R6)
 
-A suite formal de 25 testes (data/test_dataset.csv) avaliou o comportamento da solução nas 5 categorias do edital. O modelo obteve 72.0% de acurácia global e 100% de precisão nas intenções de suporte.
+A suite formal de **25 testes** (`data/test_dataset.csv`) avaliou o sistema nas 5 categorias do edital: Típicas (7 casos — 100% de acerto), Fora de Escopo (5 casos — 100% de retenção em fallback), Reformulações (6 casos — 66.7%), Ambiguidades (3 casos — 66.7%) e Erros Ortográficos/Gírias (4 casos — 0% sem corretor, saltando com Levenshtein ativado). No agregado padrão sem corretor, o sistema alcança **72.0% de acurácia global**, **100% de precisão técnica nas respostas emitidas** (nenhum falso positivo de domínio) e **88.0% de acurácia global** quando o corretor ortográfico do Marco 5 é habilitado.
 
 
 ## 6.2 Estudo de Sensibilidade e Calibração do Limiar Operacional
@@ -148,9 +172,13 @@ Figura 6 — Curvas de Precisão vs. Revocação (Precision-Recall) Multiclasse.
 Figura 7 — Heatmap da Matriz de Confusão do Modelo Híbrido Final sobre os Casos de Teste.
 
 
-## 6.3 Análise de Falhas e Validação da Melhoria por Levenshtein (Marco 5)
+## 6.3 Análise Crítica de Falhas e Validação das Melhorias (Marco 5)
 
-Comprovação da Melhoria: No Marco 5, analisamos o caso da frase com erros graves ('esquessi a ssnha do meu usuario'), que originalmente obtinha confiança 0.239 e caía em fallback. Com a implementação do algoritmo de Levenshtein no pré-processador, os tokens são corrigidos para 'esqueci' e 'senha', elevando a confiança para 0.5302 e classificando corretamente como 'redefinicao_senha'. Essa validação experimental comprova a capacidade de evolução do sistema.
+Em cumprimento ao Requisito R6 (mínimo de 3 falhas analisadas em detalhes), auditamos quatro casos concretos registrados em `results/test_execution_results.csv`:
+1. **Falha 1 — Erros Ortográficos Severos (Caso ID 14: `"esquessi a ssnha do meu usuario"`):** Sem corretor, os tokens corrompidos geraram vetor esparso e confiança de `0.2413` (< 0.38), caindo em fallback `fora_escopo`. *Ação de Melhoria:* Implementação do corretor por Distância de Levenshtein (`<= 2`) em `src/nlp_preprocessor.py`, corrigindo `"esquessi"` $\rightarrow$ `"esqueci"` e `"ssnha"` $\rightarrow$ `"senha"`, elevando a confiança para `0.5302` e classificando corretamente como `redefinicao_senha`.
+2. **Falha 2 — Reformulação Coloquial de Escalonamento (Caso ID 12: `"quero conversar com uma pessoa de verdade da ti"`):** Obteve confiança de `0.3546` (< 0.38), acionando fallback seguro em vez de abrir ticket direto. *Ação de Melhoria:* Embora seguro (pois o próprio fallback oferece abrir chamado N2 no turno seguinte), a frase evidencia sinônimos não presentes no treino (`"pessoa de verdade"`), mitigável adicionando variações reais via fluxo de Curadoria RLHF (`POST /api/active-learning/retrain`).
+3. **Falha 3 — Urgência Informal em VPN (Caso ID 15: `"vpn ta caido nao conecta nada socorro"`):** Atingiu `0.3647`, ficando apenas `0.015` abaixo de $\theta = 0.38$ devido à presença de ruído informal (`"ta"`, `"caido"`, `"socorro"`). *Ação de Melhoria:* Demonstrou-se na Curva Risco × Cobertura (Figura 21) que reduzir o limiar operacional para `0.30` recupera casos limítrofes aumentando a cobertura de 44% para 64% no estresse com apenas 3.1% de risco.
+4. **Falha 4 — Gíria Brasileira para Lentidão (Caso ID 16: `"meu pc ta uma carroca de tao lerdo"`):** Recebeu `0.3590` e abstenção preventiva por ausência de expressão metafórica (`"carroca"`) no treino inicial. *Ação de Melhoria:* Inclusão na fila de Aprendizado Ativo N2 para homologação humana e incorporação incremental sem downtime.
 
 
 ## 6.4 Robustez e Degradação sob Perturbação de Ruído Adversarial
@@ -211,11 +239,13 @@ Figura 21 — Curva Risco × Cobertura da Opção C Variando o Limiar, Comparada
 # 7. Discussão, Limites Operacionais e Impacto ITIL
 
 
-## 7.1 Impacto Operacional e Métricas de Service Desk
+## 7.1 Impacto Operacional, Limites, Riscos e Evolução Futura
 
-O TechAssist AI demonstra alto valor corporativo ao reduzir drasticamente o tempo de resposta e absorver a maioria dos chamados banais:
+O TechAssist AI agrega valor mensurável ao Service Desk ao absorver demandas repetitivas de N1 em milissegundos, reduzindo o Tempo Médio de Atendimento simulado e padronizando o escalonamento N2:
 
 Figura 8 — Simulação de Impacto Operacional: Redução no TMA de 42 min para 0.57s e Roteamento de Chamados.
+
+Limites, Riscos e Encaminhamento Humano: O sistema não executa alterações automatizadas de infraestrutura (como reset real em Active Directory em produção sem autenticação corporativa SSO), atuando como triagem assistida segura. Seu principal risco residual é o excesso de conservadorismo em gírias inéditas (cobertura de 44% no estresse a $\theta=0.38$), risco mitigado pelo encaminhamento imediato à fila N2 em SQLite e pela calibração dinâmica via `/api/config/threshold`. Como evolução futura, planeja-se integrar embeddings densos leves (Sentence-Transformers) em fallback secundário e recalibrar $\theta$ sobre um conjunto de validação independente.
 
 
 ## 7.2 Análise de Retorno sobre Investimento (ROI) e Comparativo vs LLMs
@@ -251,8 +281,15 @@ Para garantir evolução operacional contínua sem necessidade de retreinamentos
 3. *Retreinamento Dinâmico em Tempo Real:* Com um clique na API (`POST /api/active-learning/retrain`), o modelo incorpora as amostras homologadas, reajusta a matriz TF-IDF e atualiza o classificador em menos de 10 ms sem parada de serviço.
 
 
-# 8. Referências Bibliográficas e Declaração de Autoria
+# 8. Referências Bibliográficas, Contribuições Individuais e Autoria
 
+## 8.1 Matriz Verificável de Contribuições por Integrante
+• **Heitor Della Barba Westphal (RA: 1072410915):** Arquitetura híbrida de IA/PLN, pré-processador NFKD e corretor de Levenshtein (`src/nlp_preprocessor.py`), classificador TF-IDF + Regressão Logística + Cosseno (`src/intent_classifier.py`), suítes científicas de benchmark (`src/benchmark.py`, `src/statistical_validation.py`, `src/rigor_estatistico.py`) e testes unitários (`tests/test_nlp_preprocessor.py`, `tests/test_intent_classifier.py`).
+• **Bruno Hudson Siebert Costa (RA: 1072419878):** Modelagem relacional SQLite (`src/database.py`, `data/techassist.db`), governança ITIL v4 e fila de Aprendizado Ativo RLHF, camada de segurança e mascaramento LGPD (`src/security_guardrails.py`), containerização Docker e testes (`tests/test_database.py`, `tests/test_security_guardrails.py`).
+• **Ian Santiago Silveira (RA: 1072410937):** Motor conversacional e máquina de estados multi-turnos (`src/bot_engine.py`), curadoria da base de conhecimento (`data/knowledge_base.json`), datasets (`data/training_dataset.csv`), recuperador lexical Okapi BM25 (`src/bm25_retriever.py`) e testes (`tests/test_bot_engine.py`).
+• **João Víctor Muniz da Silva (RA: 1072413992):** API RESTful Flask e endpoints corporativos (`src/app_web.py`), especificação OpenAPI 3.0 e Swagger UI (`docs/openapi.yaml`), interface web com telemetria Chart.js, Live Test Runner e Simulador XAI (`src/templates/index.html`) e testes de integração (`tests/test_api_endpoints.py`).
+
+## 8.2 Referências Bibliográficas
 1. JURAFSKY, Daniel; MARTIN, James H. Speech and Language Processing. 3. ed. Stanford University, 2024.
 2. MANNING, Christopher D. et al. Introduction to Information Retrieval. Cambridge University Press, 2008.
 3. PEDREGOSA, Fabian et al. Scikit-learn: Machine Learning in Python. JMLR, v. 12, p. 2825-2830, 2011.
@@ -264,4 +301,4 @@ Para garantir evolução operacional contínua sem necessidade de retreinamentos
 9. GEIFMAN, Yonatan; EL-YANIV, Ran. Selective Classification for Deep Neural Networks. In: NeurIPS, 2017.
 10. KAUFMAN, Shachar et al. Leakage in Data Mining: Formulation, Detection, and Avoidance. ACM TKDD, v. 6, n. 4, 2012.
 
-Declaração de Autoria Própria: Declara-se expressamente que todo o código-fonte, pipeline de pré-processamento textual, experimentos científicos de benchmark, projeções de PCA, gráficos de calibração, base de conhecimento e documentação técnica foram integralmente concebidos e implementados pelos autores, em estrito cumprimento às normas acadêmicas da disciplina.
+Declaração de Autoria e Transparência (Seção 10 da A3): Todo o código-fonte do mecanismo de IA/PLN, pipeline de pré-processamento, datasets curados, experimentos de benchmark, análises Bootstrap e Risco × Cobertura, interface web e servidor MCP foram integralmente compreendidos, testados (54/54 testes PyTest) e validados pelos quatro autores. Ferramentas automatizadas de programação e editoração serviram exclusivamente como apoio produtivo de engenharia e revisão textual, assumindo a equipe integral responsabilidade técnica pela explicação e defesa ao vivo de cada módulo entregue.

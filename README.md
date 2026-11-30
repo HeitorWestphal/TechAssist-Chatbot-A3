@@ -342,9 +342,13 @@ TechAssist-Chatbot-A3/
 │   ├── APRESENTACAO_DEFESA_A3.pptx # Apresentação completa com 21 slides científicos e gráficos
 │   ├── GUIA_APRESENTACAO_DEFESA.md # Roteiro de fala cronometrado e respostas para a banca
 │   └── Atividade_Checkpoint_Preenchida.docx # Checkpoint oficial institucional 100% preenchido
-├── iniciar_web.sh                 # Script executável de 1 clique para iniciar a Interface Web
-├── iniciar_terminal.sh            # Script executável de 1 clique para iniciar o Terminal (CLI)
-├── executar_testes.sh             # Script executável de 1 clique para rodar a suite de avaliação
+├── iniciar_web.sh                 # Script executável de 1 clique para iniciar a Interface Web (macOS/Linux)
+├── iniciar_web.bat                # Script executável de 1 clique para iniciar a Interface Web (Windows)
+├── iniciar_terminal.sh            # Script executável de 1 clique para iniciar o Terminal CLI (macOS/Linux)
+├── iniciar_terminal.bat           # Script executável de 1 clique para iniciar o Terminal CLI (Windows)
+├── executar_testes.sh             # Script executável de 1 clique para rodar a suite de avaliação (macOS/Linux)
+├── executar_testes.bat            # Script executável de 1 clique para rodar a suite de avaliação (Windows)
+├── Demo_TechAssist_A3.mp4         # Vídeo demonstrativo HD (1280x720) pronto para upload no YouTube
 ├── requirements.txt               # Dependências Python mínimas (scikit-learn, flask, matplotlib, etc.)
 └── README.md                      # Este manual completo
 ```

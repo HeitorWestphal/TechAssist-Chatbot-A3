@@ -34,87 +34,86 @@
 <body class="bg-slate-100 h-screen flex flex-col font-sans overflow-hidden">
 
   <!-- Header Superior com Navegação por Abas -->
-  <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm shrink-0">
-    <div class="flex items-center space-x-3">
-      <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-200">
-        <i class="fa-solid fa-headset"></i>
-      </div>
-      <div>
-        <div class="flex items-center space-x-2">
-          <h1 class="font-bold text-slate-800 text-lg">TechAssist AI</h1>
-          <span class="px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700 rounded-full flex items-center">
-            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Online N1
-          </span>
-          <span class="px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 rounded-full">
-            Híbrido TF-IDF + LogReg
-          </span>
-          <span class="px-2 py-0.5 text-xs font-semibold bg-purple-100 text-purple-700 rounded-full flex items-center space-x-1" title="Compatível com Agensi.io & MCP Stdio Server (Claude Code, Cursor, Codex)">
-            <i class="fa-solid fa-microchip text-[10px]"></i>
-            <span>Agensi & MCP Ready</span>
-          </span>
+  <header class="bg-white border-b border-slate-200 px-5 py-2.5 flex flex-col gap-2 shadow-sm shrink-0">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-base shadow-md shadow-blue-200 shrink-0">
+          <i class="fa-solid fa-headset"></i>
         </div>
-        <p class="text-xs text-slate-500">Central de Suporte de TI • Projeto Integrador A3 Inteligência Artificial</p>
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h1 class="font-bold text-slate-800 text-base">TechAssist AI</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 rounded-full flex items-center whitespace-nowrap">
+              <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span> Online N1
+            </span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold bg-blue-100 text-blue-700 rounded-full whitespace-nowrap">
+              Híbrido TF-IDF + LogReg
+            </span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold bg-purple-100 text-purple-700 rounded-full flex items-center space-x-1 whitespace-nowrap" title="Compatível com Agensi.io & MCP Stdio Server (Claude Code, Cursor, Codex)">
+              <i class="fa-solid fa-microchip text-[10px]"></i>
+              <span>Agensi &amp; MCP Ready</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500">Central de Suporte de TI • Projeto Integrador A3 Inteligência Artificial</p>
+        </div>
+      </div>
+
+      <!-- Controles Rápidos -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="/metrics" target="_blank" class="px-2.5 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition flex items-center space-x-1.5 shadow-sm whitespace-nowrap" title="Métricas operacionais no formato padrão Prometheus">
+          <i class="fa-solid fa-chart-simple"></i>
+          <span>Prometheus</span>
+        </a>
+
+        <a href="/docs" target="_blank" class="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition flex items-center space-x-1.5 shadow-sm whitespace-nowrap" title="Acessar documentação interativa OpenAPI 3.0 e Swagger UI">
+          <i class="fa-solid fa-code"></i>
+          <span>Swagger API</span>
+        </a>
+
+        <label class="flex items-center space-x-1.5 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition whitespace-nowrap" title="Melhoria desenvolvida no Marco 5 para tolerância a erros de digitação">
+          <input type="checkbox" id="chkSpellcheck" class="rounded text-blue-600 focus:ring-blue-500">
+          <span><i class="fa-solid fa-spell-check text-blue-600"></i> Levenshtein (Marco 5)</span>
+        </label>
+
+        <button onclick="toggleSidebar()" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition flex items-center space-x-1.5 whitespace-nowrap">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Telemetria &amp; Gráficos</span>
+        </button>
+
+        <button onclick="resetConversation()" class="px-2.5 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition flex items-center space-x-1 whitespace-nowrap">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Reiniciar</span>
+        </button>
       </div>
     </div>
 
     <!-- Navegação de Abas do Sistema -->
-    <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
-      <button onclick="switchTab('chat')" id="tabBtnChat" class="px-3.5 py-1.5 rounded-lg bg-white text-blue-600 shadow-sm transition flex items-center space-x-1.5">
+    <nav class="flex flex-wrap items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold gap-1">
+      <button onclick="switchTab('chat')" id="tabBtnChat" class="px-3.5 py-1.5 rounded-lg bg-white text-blue-600 shadow-sm transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-comments"></i>
         <span>Chat N1</span>
       </button>
-      <button onclick="switchTab('tickets')" id="tabBtnTickets" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5">
+      <button onclick="switchTab('tickets')" id="tabBtnTickets" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-ticket"></i>
         <span>Chamados N2 (SQLite)</span>
       </button>
-      <button onclick="switchTab('tests')" id="tabBtnTests" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5">
+      <button onclick="switchTab('tests')" id="tabBtnTests" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-flask"></i>
-        <span>Live Test Runner (25 Testes)</span>
+        <span>Live Test Runner (25 / 60 Estresse)</span>
       </button>
-      <button onclick="switchTab('xai')" id="tabBtnXai" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5">
+      <button onclick="switchTab('xai')" id="tabBtnXai" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-brain"></i>
         <span>Simulador XAI</span>
       </button>
-      <button onclick="switchTab('adversarial')" id="tabBtnAdversarial" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5">
+      <button onclick="switchTab('adversarial')" id="tabBtnAdversarial" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-shield-virus"></i>
-        <span>Simulador de Ruído & Tolerância</span>
+        <span>Simulador de Ruído &amp; Tolerância</span>
       </button>
-      <button onclick="switchTab('activeLearning')" id="tabBtnActiveLearning" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5">
+      <button onclick="switchTab('activeLearning')" id="tabBtnActiveLearning" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition flex items-center space-x-1.5 whitespace-nowrap">
         <i class="fa-solid fa-graduation-cap"></i>
-        <span>Curadoria & RLHF</span>
+        <span>Curadoria &amp; RLHF</span>
       </button>
     </nav>
-
-    <!-- Controles Rápidos -->
-    <div class="flex items-center space-x-2">
-      <!-- Prometheus Metrics -->
-      <a href="/metrics" target="_blank" class="px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg transition flex items-center space-x-1.5 shadow-sm" title="Métricas operacionais no formato padrão Prometheus">
-        <i class="fa-solid fa-chart-simple"></i>
-        <span>Prometheus</span>
-      </a>
-
-      <!-- Swagger API Docs -->
-      <a href="/docs" target="_blank" class="px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition flex items-center space-x-1.5 shadow-sm" title="Acessar documentação interativa OpenAPI 3.0 e Swagger UI">
-        <i class="fa-solid fa-code"></i>
-        <span>Swagger API</span>
-      </a>
-
-      <!-- Toggle Levenshtein -->
-      <label class="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition" title="Melhoria desenvolvida no Marco 5 para tolerância a erros de digitação">
-        <input type="checkbox" id="chkSpellcheck" class="rounded text-blue-600 focus:ring-blue-500">
-        <span><i class="fa-solid fa-spell-check text-blue-600"></i> Levenshtein (Marco 5)</span>
-      </label>
-
-      <button onclick="toggleSidebar()" class="px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition flex items-center space-x-1.5">
-        <i class="fa-solid fa-chart-line"></i>
-        <span>Telemetria & Gráficos</span>
-      </button>
-
-      <button onclick="resetConversation()" class="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition flex items-center space-x-1">
-        <i class="fa-solid fa-rotate-right"></i>
-        <span>Reiniciar</span>
-      </button>
-    </div>
   </header>
 
   <!-- Container Principal de Conteúdo -->
