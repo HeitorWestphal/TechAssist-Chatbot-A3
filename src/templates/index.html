@@ -413,6 +413,8 @@ Como posso ajudar você hoje?
         </div>
       </div>
 
+      <div id="retrainStatusBanner" class="hidden mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold border flex items-center justify-between"></div>
+
       <!-- Tabela da Fila de Aprendizado Ativo -->
       <div class="flex-1 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
         <div class="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -995,6 +997,7 @@ Como posso ajudar você hoje?
 
     async function retrainModelLive() {
       const btn = document.getElementById('btnRetrainModel');
+      const banner = document.getElementById('retrainStatusBanner');
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Retreinando...</span>`;
 
@@ -1006,10 +1009,16 @@ Como posso ajudar você hoje?
         });
         const data = await res.json();
         const elapsed = performance.now() - t0;
-        alert(`Modelo retreinado com sucesso!\n\n• Amostras no corpus: ${data.total_amostras_treinadas}\n• Amostras aprovadas incorporadas: ${data.novas_amostras_adicionadas}\n• Tempo total (requisição + treino): ${elapsed.toFixed(0)} ms`);
+        if (banner) {
+          banner.className = "mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-800 flex items-center justify-between";
+          banner.innerHTML = `<span><i class="fa-solid fa-circle-check mr-1.5 text-emerald-600"></i> Modelo retreinado em <strong>${elapsed.toFixed(0)} ms</strong> — Corpus total: <strong>${data.total_amostras_treinadas}</strong> amostras (<strong>${data.novas_amostras_adicionadas}</strong> incorporadas via RLHF).</span><button onclick="this.parentElement.classList.add('hidden')" class="text-emerald-600 hover:text-emerald-800"><i class="fa-solid fa-xmark"></i></button>`;
+        }
         loadActiveLearning();
       } catch (err) {
-        alert("Erro ao retreinar o modelo.");
+        if (banner) {
+          banner.className = "mb-3 px-4 py-2.5 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800 flex items-center justify-between";
+          banner.innerText = "Erro ao retreinar o modelo.";
+        }
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span>Retreinar Modelo em Tempo Real</span>`;
