@@ -172,14 +172,40 @@ Avaliamos as métricas de Precision at 1 (P@1), Precision at 3 (P@3) e Mean Reci
 Figura 18 — Benchmark Comparativo de Recuperação da Informação: Okapi BM25 vs TF-IDF (P@1, P@3 e MRR).
 
 
-## 6.6 Aumento de Dados Sintético (EDA) e Expansão da Robustez Estatística
+## 6.6 Aumento de Dados Sintético (EDA): um Resultado Negativo e a Armadilha do Vazamento de Dados
 
-Implementamos um pipeline de Easy Data Augmentation (EDA - Wei & Zou, 2019) adaptado para o português técnico de TI, englobando substituição sinonímica contextual (ex: 'lento' -> 'travando', 'senha' -> 'credencial', 'chamado' -> 'ticket'), inserção e deleção randômica de tokens irrelevantes.
-O corpus original foi expandido de 110 para 247 exemplos anotados:
-* Acurácia em 5-Fold Cross Validation saltou de 75.45% para 95.94% (+20.5 pontos percentuais);
-* O desvio padrão entre os folds despencou de 6.17% para 2.87%, reduzindo a sensibilidade a partições amostrais e elevando a generalização estatística para produção.
+Implementamos um pipeline de Easy Data Augmentation (EDA - Wei & Zou, 2019) adaptado para o português técnico de TI, com substituição sinonímica contextual (ex: 'lento' -> 'travando', 'senha' -> 'credencial', 'chamado' -> 'ticket') e troca de posição de palavras (random swap).
+Protocolo correto: validação cruzada estratificada 5-Fold repetida com 10 sementes (50 partições). Em cada partição, as variações sintéticas são geradas somente a partir das frases de treino daquela partição, e a avaliação usa apenas frases originais nunca vistas.
+* Sem EDA: 76.2% ± 7.3 de acurácia; com EDA: 75.3% ± 6.7 (diferença média de -0.9 ponto percentual);
+* Teste pareado de Wilcoxon sobre as 50 partições: p = 0.106. Não há diferença estatisticamente significativa (7 partições com ganho, 28 empates, 15 com perda);
+* No conjunto de estresse externo (60 perguntas inéditas): 76.7% sem EDA contra 75.0% com EDA.
+Lição metodológica: uma primeira versão desta análise aplicava o aumento antes da divisão em folds. Com isso, variações de uma mesma frase caíam ao mesmo tempo no treino e na validação, e a acurácia subia artificialmente para 95.9%. A Figura 19 mostra os dois protocolos lado a lado. Concluímos que, com sinônimos gerados por dicionário, o EDA não acrescenta informação nova ao TF-IDF, e por isso ele não foi incorporado ao modelo de produção.
 
-Figura 19 — Impacto do Data Augmentation Sintético EDA na Generalização e Redução de Variância.
+Figura 19 — Impacto do Data Augmentation (EDA): Protocolo Correto vs. Protocolo com Vazamento e Teste Pareado de Wilcoxon.
+
+
+## 6.7 Intervalos de Confiança por Bootstrap e Análise por Categoria
+
+Com conjuntos de teste pequenos, uma acurácia pontual pode enganar. Por isso, reavaliamos as arquiteturas no conjunto de estresse (60 perguntas, sem nenhuma interseção com o treino) com intervalos de confiança de 95% obtidos por bootstrap percentil (10.000 reamostragens). Nos casos com zero eventos, usamos o intervalo exato de Clopper-Pearson.
+Além da acurácia, medimos a taxa de resposta errada confiante: casos em que o sistema entrega um procedimento de suporte de outra intenção em vez de abster-se. Num helpdesk, esse é o erro mais caro, porque o usuário segue instruções erradas.
+* TF-IDF + SVM Linear (B2): 75.0% de acurácia [63–85], mas 25.0% de respostas erradas confiantes [15–37];
+* TF-IDF + Naive Bayes (B1): 73.3% [62–85] de acurácia e 26.7% [15–38] de respostas erradas confiantes;
+* Híbrido com Levenshtein (C): 53.3% [40–65] de acurácia e 0.0% [0–6] de respostas erradas confiantes;
+* Diferença pareada C vs B2: -21.7 p.p. de acurácia [-36.7; -6.7] e -25.0 p.p. de respostas erradas [-36.7; -15.0]. As duas diferenças são significativas, pois nenhum dos intervalos contém zero.
+Limitação reconhecida: a Opção C é conservadora. Ela acerta 90% das perguntas típicas e 100% das fora de escopo, mas responde menos de metade das reformulações e poucas perguntas com gíria ou ambiguidade, encaminhando-as ao N2. A escolha da Opção C troca cobertura por segurança, e essa troca é quantificada na seção seguinte.
+
+Figura 20 — Intervalos de Confiança por Bootstrap (Acurácia e Resposta Errada Confiante) e Acurácia por Categoria de Teste.
+
+
+## 6.8 Curva Risco × Cobertura (Classificação Seletiva)
+
+Para justificar a arquitetura com abstenção, variamos o limiar de confiança da Opção C de 0.00 a 0.80 e medimos a cobertura (porcentagem de perguntas dentro do escopo respondidas sem fallback) e o risco (porcentagem das respostas emitidas que estão erradas):
+* Os modelos B, que não possuem abstenção, operam num único ponto: 100% de cobertura com 28% a 30% de risco;
+* Mesmo sem limiar (0.00), a Opção C já tem risco menor (21.6%) com 98% de cobertura;
+* No limiar 0.30, a Opção C responde 64% das perguntas do escopo com 3.1% de risco; no ponto operacional 0.38, responde 44% com risco zero.
+Assim, a vantagem da Opção C não está numa acurácia maior, e sim na possibilidade de escolher o nível de risco aceitável pela operação. Esta análise é descritiva: o limiar 0.38 não foi reajustado com estes dados, para evitar ajuste ao conjunto de teste. A recalibração do limiar fica como trabalho futuro, com um conjunto de validação independente.
+
+Figura 21 — Curva Risco × Cobertura da Opção C Variando o Limiar, Comparada às Arquiteturas sem Abstenção.
 
 
 # 7. Discussão, Limites Operacionais e Impacto ITIL
@@ -234,5 +260,8 @@ Para garantir evolução operacional contínua sem necessidade de retreinamentos
 5. AXELOS. ITIL Foundation: ITIL 4 Edition. Norwich: TSO, 2019.
 6. ROBERTSON, Stephen; ZARAGOZA, Hugo. The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval, v. 3, n. 4, p. 333-389, 2009.
 7. WEI, Jason; ZOU, Kai. EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks. In: EMNLP-IJCNLP, p. 6382-6388, 2019.
+8. EFRON, Bradley; TIBSHIRANI, Robert J. An Introduction to the Bootstrap. New York: Chapman & Hall/CRC, 1993.
+9. GEIFMAN, Yonatan; EL-YANIV, Ran. Selective Classification for Deep Neural Networks. In: NeurIPS, 2017.
+10. KAUFMAN, Shachar et al. Leakage in Data Mining: Formulation, Detection, and Avoidance. ACM TKDD, v. 6, n. 4, 2012.
 
 Declaração de Autoria Própria: Declara-se expressamente que todo o código-fonte, pipeline de pré-processamento textual, experimentos científicos de benchmark, projeções de PCA, gráficos de calibração, base de conhecimento e documentação técnica foram integralmente concebidos e implementados pelos autores, em estrito cumprimento às normas acadêmicas da disciplina.

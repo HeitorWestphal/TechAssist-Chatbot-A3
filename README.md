@@ -1,7 +1,7 @@
 # TechAssist AI — Chatbot Inteligente de Suporte e Helpdesk de TI (Nível 1)
 
 [![CI Pipeline](https://github.com/HeitorWestphal/TechAssist-Chatbot-A3/actions/workflows/ci.yml/badge.svg)](https://github.com/HeitorWestphal/TechAssist-Chatbot-A3/actions)
-[![PyTest](https://img.shields.io/badge/PyTest-50%2F50%20Passed%20(100%25)-brightgreen.svg)](https://docs.pytest.org/)
+[![PyTest](https://img.shields.io/badge/PyTest-54%2F54%20Passed%20(100%25)-brightgreen.svg)](https://docs.pytest.org/)
 [![Coverage](https://img.shields.io/badge/Coverage-96%25%20(Core%20Engine)-success.svg)](https://coverage.readthedocs.io/)
 [![OpenAPI 3.0](https://img.shields.io/badge/API-Swagger%20UI%20%2F%20OpenAPI%203.0-blue.svg)](http://localhost:5000/docs)
 [![Database](https://img.shields.io/badge/Database-SQLite%20(ITSM%20N2)-blueviolet.svg)](https://www.sqlite.org/)
@@ -11,9 +11,9 @@
 [![MCP Server](https://img.shields.io/badge/MCP%20Server-JSON--RPC%202.0%20Stdio-purple.svg)](src/mcp_server.py)
 [![Agensi Skill](https://img.shields.io/badge/Agensi.io-Agent%20Skill%20Ready-orange.svg)](agensi.json)
 [![IR Benchmark](https://img.shields.io/badge/IR%20Benchmark-Okapi%20BM25%20vs%20TF--IDF-blue.svg)](src/bm25_retriever.py)
-[![Data Augmentation](https://img.shields.io/badge/Data%20Augmentation-EDA%20(+20.5%25%20CV)-emerald.svg)](src/data_augmenter.py)
+[![Rigor Estatístico](https://img.shields.io/badge/Rigor%20Estat%C3%ADstico-Bootstrap%2010k%20%26%20Risco%C3%97Cobertura-emerald.svg)](src/rigor_estatistico.py)
 [![Active Learning](https://img.shields.io/badge/Active%20Learning-RLHF%20%2F%20Human--in--the--Loop-indigo.svg)](src/database.py)
-[![Benchmark](https://img.shields.io/badge/Benchmark-19%20Gr%C3%A1ficos%20Cient%C3%ADficos%20(300%20DPI)-indigo.svg)]()
+[![Benchmark](https://img.shields.io/badge/Benchmark-21%20Gr%C3%A1ficos%20Cient%C3%ADficos%20(300%20DPI)-indigo.svg)]()
 [![Status](https://img.shields.io/badge/Status-100%25%20Conclu%C3%ADdo%20(A3%2040%20Pontos)-brightgreen.svg)]()
 
 > **Projeto Integrador A3 — Disciplina de Inteligência Artificial (40 Pontos)**  
@@ -177,14 +177,25 @@ Implementamos um módulo científico dedicado (`src/benchmark.py`) que avaliou q
 
 ---
 
-### 🖼️ Gráficos 18 e 19: Benchmark Okapi BM25 vs TF-IDF e Impacto do Data Augmentation EDA
+### 🖼️ Gráficos 18 e 19: Benchmark Okapi BM25 vs TF-IDF e Resultado Negativo de EDA (sem Vazamento)
 <p align="center">
   <img src="results/grafico_benchmark_bm25_vs_tfidf.png" width="48%" alt="Benchmark Okapi BM25 vs TF-IDF" />
   <img src="results/grafico_impacto_data_augmentation.png" width="48%" alt="Impacto Data Augmentation EDA" />
 </p>
 
 * **Figura 18 (Esquerda):** **Teoria da Recuperação da Informação (IR):** Comparativo rigoroso entre o algoritmo probabilístico Okapi BM25 ($k_1=1.5, b=0.75$) e o espaço vetorial TF-IDF clássico. Ambos atingem **90.0% de Precision at 1 (P@1)**, **95.0% de Precision at 3 (P@3)** e **MRR de 0.927**, comprovando ordenação ótima de relevância semântica para suporte N1.
-* **Figura 19 (Direita):** **Data Augmentation Sintético EDA (Easy Data Augmentation):** Expansão do corpus de 110 para 247 exemplos através de substituição sinonímica contextual em TI, swap e supressão controlada. A acurácia média em 5-Fold Cross Validation saltou de **75.45% para 95.94% (+20.5 pontos percentuais)** com redução do desvio padrão para **2.87%**.
+* **Figura 19 (Direita):** **Data Augmentation Sintético EDA — Resultado Negativo sem Vazamento:** Sob protocolo correto (5-Fold $\times$ 10 sementes, gerando sinônimos *somente* dentro do treino de cada partição), a acurácia média foi de **76.2% $\pm$ 7.3 para 75.3% $\pm$ 6.7** (Wilcoxon pareado $p = 0.1058$; conjunto de estresse externo: 76.7% $\rightarrow$ 75.0%). O experimento revela ainda a armadilha metodológica de aplicar o aumento *antes* do split (95.9% ilusório por vazamento de dados), justificando por que o EDA sintético **não** foi mantido em produção em favor da Curadoria RLHF real.
+
+---
+
+### 🖼️ Gráficos 20 e 21: Intervalos de Confiança (Bootstrap 10k) e Curva Risco × Cobertura
+<p align="center">
+  <img src="results/grafico_bootstrap_intervalos_confianca.png" width="48%" alt="Intervalos de Confiança Bootstrap" />
+  <img src="results/grafico_risco_cobertura.png" width="48%" alt="Curva Risco x Cobertura" />
+</p>
+
+* **Figura 20 (Esquerda):** **Intervalos de Confiança de 95% via Bootstrap (10.000 reamostragens) no Conjunto de Estresse ($n = 60$ inédito):** Quantifica o trade-off real das arquiteturas: o SVM Linear (B2) alcança **75.0% [63–85]** de acurácia global, mas comete **25.0% [15–37] de respostas erradas confiantes**; já a **Opção C + Levenshtein** mantém **53.3% [40–65]** de acurácia com **0.0% [0–6] de erro confiante** (IC exato de Clopper-Pearson), acertando 90% das perguntas típicas e 100% das fora de escopo.
+* **Figura 21 (Direita):** **Curva Risco × Cobertura (Classificação Seletiva):** Mostra que a Opção C permite à operação escolher o nível de risco tolerado variando o limiar $\theta$: em $\theta = 0.38$, atende **44% do escopo com 0% de risco**; em $\theta = 0.30$, sobe a **64% de cobertura com 3.1% de risco** — ajustável ao vivo via `/api/config/threshold` — enquanto os modelos B permanecem fixos em 100% de cobertura com 28%–30% de risco.
 
 ---
 
@@ -275,12 +286,13 @@ TechAssist-Chatbot-A3/
 │   ├── generate_advanced_charts.py # Gerador do Radar Multicritério AHP e Curva de Estresse RPS
 │   ├── advanced_scientific_evaluation.py # Estudo de ablação, curva de aprendizado e análise de ROI
 │   ├── statistical_validation.py  # Teste de McNemar, calibração ECE e robustez sob ruído
-│   ├── update_full_reports.py     # Compilador unificado do relatório técnico em Word e PDF com 19 figuras
+│   ├── rigor_estatistico.py       # Bootstrap IC 95% (10.000 reamostragens) e Curva Risco x Cobertura
+│   ├── update_full_reports.py     # Compilador unificado do relatório técnico em Word e PDF com 21 figuras
 │   ├── append_slides.py           # Gerador dos slides científicos em PowerPoint
-│   ├── append_advanced_slides.py  # Inclusão dos slides 18 e 19 (BM25 e Data Augmentation)
+│   ├── append_advanced_slides.py  # Atualização idempotente dos slides 18 a 21 (BM25, EDA, Bootstrap, Risco×Cobertura)
 │   └── templates/
 │       └── index.html             # Interface Web moderna com Chat, Chamados N2, Test Runner, XAI, Ruído e RLHF
-├── tests/                         # Suite completa de testes automatizados (PyTest 50/50 Passed - 100%)
+├── tests/                         # Suite completa de testes automatizados (PyTest 54/54 Passed - 100%)
 │   ├── test_nlp_preprocessor.py   # Testes unitários de normalização, acentos e Levenshtein
 │   ├── test_intent_classifier.py  # Testes de inferência, probabilidades Softmax, cosseno e threshold
 │   ├── test_bot_engine.py         # Testes de contexto conversacional multi-turnos e escalonamento N2
@@ -288,7 +300,7 @@ TechAssist-Chatbot-A3/
 │   ├── test_api_endpoints.py      # Testes de integração HTTP para /api/chat, /docs e /api/tickets
 │   ├── test_mcp_server.py         # Testes unitários do protocolo MCP e despacho de ferramentas
 │   ├── test_security_guardrails.py # Testes de mascaramento LGPD, SQLi, Prompt Injection e Prometheus
-│   └── test_active_learning_and_advanced_features.py # Testes de feedback RLHF, retreino, BM25 e EDA
+│   └── test_active_learning_and_advanced_features.py # Testes de feedback RLHF, retreino, BM25, EDA e rigor bootstrap
 ├── results/
 │   ├── grafico_benchmark_modelos.png           # Figura 1: Benchmark comparativo de 4 modelos
 │   ├── grafico_calibracao_threshold.png         # Figura 2: Curva paramétrica de calibração do threshold
@@ -308,9 +320,13 @@ TechAssist-Chatbot-A3/
 │   ├── grafico_curva_calibracao_ece.png        # Figura 16: Diagrama de Confiabilidade e Calibração ECE
 │   ├── grafico_robustez_adversarial_ruido.png  # Figura 17: Curva de Degradação sob Ruído com Levenshtein
 │   ├── grafico_benchmark_bm25_vs_tfidf.png     # Figura 18: Benchmark Okapi BM25 vs TF-IDF (P@1, P@3, MRR)
-│   ├── grafico_impacto_data_augmentation.png   # Figura 19: Impacto do Data Augmentation EDA (+20.5% CV)
+│   ├── grafico_impacto_data_augmentation.png   # Figura 19: EDA sem vazamento (p=0.1058) vs protocolo com vazamento
+│   ├── grafico_bootstrap_intervalos_confianca.png # Figura 20: IC 95% por Bootstrap (n=60) e Erro Confiante
+│   ├── grafico_risco_cobertura.png             # Figura 21: Curva Risco × Cobertura (Classificação Seletiva)
+│   ├── rigor_estatistico_bootstrap.json        # ICs Bootstrap e acurácia por categoria (60 casos)
+│   ├── risco_cobertura.json                    # Curva paramétrica Risco × Cobertura variando limiar
 │   ├── benchmark_bm25_vs_tfidf.json            # Métricas numéricas de IR e ranqueamento
-│   ├── data_augmentation_impact.json           # Estatísticas antes e depois do EDA
+│   ├── data_augmentation_impact.json           # Estatísticas do protocolo sem vazamento (Wilcoxon)
 │   ├── benchmark_comparison.json               # Dados numéricos consolidados do benchmark
 │   ├── estudo_ablacao.json                     # Resultados estatísticos da ablação de componentes
 │   ├── curva_aprendizado.json                  # Médias e desvios por fração de amostras
@@ -321,9 +337,9 @@ TechAssist-Chatbot-A3/
 │   └── Planilha_Testes_e_Metricas_A3.xlsx      # Planilha executiva com 4 abas formatadas
 ├── docs/
 │   ├── openapi.yaml               # Especificação formal OpenAPI 3.0 para integração ITSM
-│   ├── RELATORIO_TECNICO_A3.docx  # Relatório formal completo com 19 figuras incorporadas
+│   ├── RELATORIO_TECNICO_A3.docx  # Relatório formal completo com 21 figuras incorporadas
 │   ├── RELATORIO_TECNICO_A3.pdf   # Versão do relatório técnico em PDF de alta qualidade gráfica
-│   ├── APRESENTACAO_DEFESA_A3.pptx # Apresentação completa com 19 slides científicos e gráficos
+│   ├── APRESENTACAO_DEFESA_A3.pptx # Apresentação completa com 21 slides científicos e gráficos
 │   ├── GUIA_APRESENTACAO_DEFESA.md # Roteiro de fala cronometrado e respostas para a banca
 │   └── Atividade_Checkpoint_Preenchida.docx # Checkpoint oficial institucional 100% preenchido
 ├── iniciar_web.sh                 # Script executável de 1 clique para iniciar a Interface Web

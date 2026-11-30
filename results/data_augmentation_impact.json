@@ -1,13 +1,35 @@
 {
-  "corpus_original": {
-    "total_sentencas": 110,
-    "media_acuracia_5fold": 75.45,
-    "desvio_padrao": 6.17
+  "protocolo": "5-Fold estratificado x 10 repetições (50 partições). Aumento gerado apenas a partir do treino de cada partição; avaliação somente em sentenças originais não vistas.",
+  "corpus_original_total": 110,
+  "corpus_aumentado_total_medio_por_fold_treino": 190.9,
+  "corpus_aumentado_total_completo": 238,
+  "acuracia_cv_sem_eda": {
+    "media": 76.18,
+    "desvio_padrao": 7.32
   },
-  "corpus_aumentado_eda": {
-    "total_sentencas": 247,
-    "media_acuracia_5fold": 95.94,
-    "desvio_padrao": 2.87
+  "acuracia_cv_com_eda": {
+    "media": 75.27,
+    "desvio_padrao": 6.7
   },
-  "ganho_estabilidade_variancia": 3.3
+  "acuracia_cv_protocolo_com_vazamento": {
+    "media": 95.91,
+    "desvio_padrao": 2.89
+  },
+  "f1_macro_cv_sem_eda": {
+    "media": 72.96,
+    "desvio_padrao": 8.88
+  },
+  "f1_macro_cv_com_eda": {
+    "media": 72.21,
+    "desvio_padrao": 8.2
+  },
+  "diferenca_media_pp": -0.91,
+  "particoes_com_ganho": 7,
+  "particoes_empate": 28,
+  "particoes_com_perda": 15,
+  "wilcoxon_estatistica": 474.0,
+  "wilcoxon_p_valor": 0.1058,
+  "estresse_externo_60_sem_eda": 76.67,
+  "estresse_externo_60_com_eda": 75.0,
+  "nota_metodologica": "Versão anterior desta análise reportava 75.45% -> 95.94%, porém aplicava o aumento antes da divisão em folds, permitindo que variações de uma mesma frase aparecessem no treino e na validação (vazamento de dados). Os números acima substituem aquele resultado."
 }

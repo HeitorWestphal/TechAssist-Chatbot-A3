@@ -13,7 +13,8 @@ from flask import Flask, render_template, request, jsonify, send_from_directory,
 from src.bot_engine import BotEngine
 from src.database import (
     list_tickets, get_ticket_by_protocol, update_ticket_status, create_ticket,
-    add_feedback, list_feedback, approve_feedback_for_training, get_feedback_stats
+    add_feedback, list_feedback, approve_feedback_for_training, get_feedback_stats,
+    discard_feedback
 )
 from src.security_guardrails import security_guard
 from src.statistical_validation import inject_typo_noise
@@ -32,6 +33,7 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 KB_PATH = os.path.join(BASE_DIR, "data", "knowledge_base.json")
 DATASET_PATH = os.path.join(BASE_DIR, "data", "training_dataset.csv")
 TEST_DATASET_PATH = os.path.join(BASE_DIR, "data", "test_dataset.csv")
+STRESS_DATASET_PATH = os.path.join(BASE_DIR, "data", "stress_test_dataset.csv")
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 
 engine = BotEngine(kb_path=KB_PATH, dataset_path=DATASET_PATH, threshold=0.38)
@@ -255,6 +257,11 @@ def submit_feedback():
     )
     return jsonify({"status": "feedback_saved", "id": row_id})
 
+@app.route("/api/feedback/stats", methods=["GET"])
+def feedback_stats():
+    """Estatísticas consolidadas do ciclo de feedback humano."""
+    return jsonify(get_feedback_stats())
+
 @app.route("/api/active-learning/queue", methods=["GET"])
 def active_learning_queue():
     """Retorna a fila de amostras com feedback humano e as estatísticas de curadoria."""
@@ -268,7 +275,13 @@ def approve_sample():
     """Aprova uma amostra com rótulo correto para incorporação ao modelo."""
     data = request.get_json() or {}
     feedback_id = int(data.get("id", 0))
-    intencao_corrigida = data.get("intencao_corrigida", "").strip()
+    intencao_corrigida = (data.get("intencao_corrigida") or "").strip()
+
+    # Descarte explícito pelo curador
+    if data.get("aprovado") is False:
+        if feedback_id and discard_feedback(feedback_id):
+            return jsonify({"status": "discarded", "id": feedback_id})
+        return jsonify({"error": "Feedback não encontrado."}), 404
 
     if not feedback_id or not intencao_corrigida:
         return jsonify({"error": "ID e intencao_corrigida são obrigatórios."}), 400
@@ -314,17 +327,44 @@ def retrain_active_learning():
         "classes_ativas": list(engine.classifier.classes_)
     })
 
+@app.route("/api/config/threshold", methods=["GET", "POST"])
+def config_threshold():
+    """Consulta ou ajusta dinamicamente o limiar operacional de abstenção (Risco x Cobertura)."""
+    if request.method == "GET":
+        return jsonify({"threshold": engine.classifier.confidence_threshold})
+
+    data = request.get_json() or {}
+    if "threshold" not in data:
+        return jsonify({"error": "Campo 'threshold' obrigatório."}), 400
+    try:
+        new_t = float(data["threshold"])
+    except (TypeError, ValueError):
+        return jsonify({"error": "Limiar inválido."}), 400
+
+    if not (0.0 <= new_t <= 0.90):
+        return jsonify({"error": "O limiar deve estar entre 0.00 e 0.90."}), 400
+
+    old_t = engine.classifier.confidence_threshold
+    engine.classifier.confidence_threshold = round(new_t, 3)
+    return jsonify({
+        "status": "updated",
+        "previous_threshold": old_t,
+        "threshold": engine.classifier.confidence_threshold
+    })
+
 @app.route("/api/run-tests-live", methods=["POST"])
 def run_tests_live():
     """
-    Executa a suite dos 25 testes do edital em tempo real e retorna
-    o diagnóstico caso a caso para exibição visual no front-end.
+    Executa a suite dos 25 testes oficiais (ou 60 casos de estresse inéditos) em tempo real
+    e retorna diagnóstico caso a caso, acurácia, cobertura e risco de erro confiante.
     """
     data = request.get_json() or {}
     use_spellcheck = bool(data.get("apply_spellcheck", False))
+    dataset_choice = str(data.get("dataset", "test")).strip().lower()
+    target_path = STRESS_DATASET_PATH if dataset_choice == "stress" else TEST_DATASET_PATH
 
     test_cases = []
-    with open(TEST_DATASET_PATH, mode='r', encoding='utf-8') as f:
+    with open(target_path, mode='r', encoding='utf-8') as f:
         reader = csv.DictReader(f)
         for row in reader:
             test_cases.append(row)
@@ -332,6 +372,10 @@ def run_tests_live():
     results = []
     correct_count = 0
     fallback_count = 0
+    in_scope_total = 0
+    in_scope_answered = 0
+    answered_total = 0
+    confident_errors = 0
 
     for case in test_cases:
         q = case["pergunta"]
@@ -347,6 +391,14 @@ def run_tests_live():
             correct_count += 1
         if is_fallback:
             fallback_count += 1
+        if expected != "fora_escopo":
+            in_scope_total += 1
+            if obtained != "fora_escopo":
+                in_scope_answered += 1
+        if obtained != "fora_escopo":
+            answered_total += 1
+            if obtained != expected:
+                confident_errors += 1
 
         results.append({
             "id": case["id"],
@@ -361,11 +413,17 @@ def run_tests_live():
         })
 
     accuracy = round((correct_count / len(test_cases)) * 100, 2)
+    cobertura = round((in_scope_answered / in_scope_total) * 100, 1) if in_scope_total > 0 else 0.0
+    risco = round((confident_errors / answered_total) * 100, 1) if answered_total > 0 else 0.0
     return jsonify({
+        "dataset": "stress" if dataset_choice == "stress" else "test",
         "total_testes": len(test_cases),
         "acertos": correct_count,
         "acuracia_global": accuracy,
         "taxa_fallback": round((fallback_count / len(test_cases)) * 100, 2),
+        "cobertura_escopo": cobertura,
+        "risco_erro_confiante": risco,
+        "limiar_atual": engine.classifier.confidence_threshold,
         "spellcheck_aplicado": use_spellcheck,
         "testes": results
     })
@@ -378,6 +436,22 @@ def benchmark_data():
         with open(bench_file, 'r', encoding='utf-8') as f:
             return jsonify(json.load(f))
     return jsonify({"error": "Benchmark não encontrado."}), 404
+
+@app.route("/api/rigor-data", methods=["GET"])
+def rigor_data():
+    """Retorna intervalos de confiança (bootstrap) e curva risco x cobertura."""
+    boot_file = os.path.join(RESULTS_DIR, "rigor_estatistico_bootstrap.json")
+    rc_file = os.path.join(RESULTS_DIR, "risco_cobertura.json")
+    payload = {}
+    if os.path.exists(boot_file):
+        with open(boot_file, "r", encoding="utf-8") as f:
+            payload["bootstrap"] = json.load(f)
+    if os.path.exists(rc_file):
+        with open(rc_file, "r", encoding="utf-8") as f:
+            payload["risco_cobertura"] = json.load(f)
+    if not payload:
+        return jsonify({"error": "Dados de rigor estatístico não encontrados."}), 404
+    return jsonify(payload)
 
 @app.route("/results/<path:filename>")
 def serve_results(filename):

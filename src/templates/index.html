@@ -220,26 +220,36 @@ Como posso ajudar você hoje?
       </div>
     </div>
 
-    <!-- ABA 3: LIVE TEST RUNNER (25 TESTES) -->
+    <!-- ABA 3: LIVE TEST RUNNER (25 TESTES R5 / 60 ESTRESSE) -->
     <div id="viewTests" class="hidden flex-1 flex flex-col p-6 max-w-5xl mx-auto w-full overflow-hidden">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
             <i class="fa-solid fa-flask text-blue-600"></i>
-            <span>Live Test Runner — Execução dos 25 Testes Formais (R5)</span>
+            <span>Live Test Runner — Validação R5 &amp; Risco × Cobertura</span>
           </h2>
-          <p class="text-xs text-slate-500">Executa a suite completa em tempo real para homologação da banca</p>
+          <p class="text-xs text-slate-500">Execute os 25 testes formais ou os 60 casos de estresse e ajuste o limiar θ ao vivo</p>
         </div>
-        <div class="flex items-center space-x-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="liveTestDataset" class="px-2.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-700">
+            <option value="test">25 Testes Oficiais (R5)</option>
+            <option value="stress">60 Casos de Estresse (Inéditos)</option>
+          </select>
+          <select id="liveThresholdSelect" onchange="updateThresholdLive(this.value)" class="px-2.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-indigo-700" title="Ajuste ao vivo do limiar de abstenção (Classificação Seletiva)">
+            <option value="0.38">Limiar θ = 0.38 (Padrão • Risco 0%)</option>
+            <option value="0.30">Limiar θ = 0.30 (Balanceado • Risco ~3%)</option>
+            <option value="0.24">Limiar θ = 0.24 (Alta Cobertura)</option>
+            <option value="0.45">Limiar θ = 0.45 (Ultra-Conservador)</option>
+          </select>
           <button onclick="runLiveTests()" id="btnRunTests" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-md shadow-blue-200 flex items-center space-x-1.5 transition">
             <i class="fa-solid fa-play"></i>
-            <span>Executar Todos os 25 Testes</span>
+            <span>Executar Bateria</span>
           </button>
         </div>
       </div>
 
       <!-- Resumo do Test Runner -->
-      <div class="grid grid-cols-4 gap-3 mb-4">
+      <div class="grid grid-cols-6 gap-2.5 mb-4">
         <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
           <span class="text-[10px] uppercase font-bold text-slate-400 block">Total de Casos</span>
           <span class="text-lg font-extrabold text-slate-800" id="liveTestTotal">25 Casos</span>
@@ -255,6 +265,14 @@ Como posso ajudar você hoje?
         <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
           <span class="text-[10px] uppercase font-bold text-slate-400 block">Taxa de Fallback</span>
           <span class="text-lg font-extrabold text-purple-600" id="liveTestFallback">-</span>
+        </div>
+        <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Cobertura Escopo</span>
+          <span class="text-lg font-extrabold text-indigo-600" id="liveTestCoverage">-</span>
+        </div>
+        <div class="p-3 bg-white border border-slate-200 rounded-xl shadow-sm text-center">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Risco (Erro Confiante)</span>
+          <span class="text-lg font-extrabold text-rose-600" id="liveTestRisk">-</span>
         </div>
       </div>
 
@@ -463,11 +481,11 @@ Como posso ajudar você hoje?
         </div>
       </div>
 
-      <!-- Galeria dos 19 Gráficos Científicos -->
+      <!-- Galeria dos 21 Gráficos Científicos -->
       <div class="space-y-3">
         <h3 class="text-xs font-bold text-slate-700 flex items-center space-x-1.5">
           <i class="fa-solid fa-images text-blue-600"></i>
-          <span>Galeria de 19 Gráficos Científicos</span>
+          <span>Galeria de 21 Gráficos Científicos</span>
         </h3>
 
         <div class="border border-slate-200 rounded-xl p-2 hover:border-blue-300 transition cursor-pointer" onclick="openImageModal('/results/grafico_benchmark_modelos.png', 'Figura 1 — Benchmark Comparativo de Arquiteturas')">
@@ -560,9 +578,19 @@ Como posso ajudar você hoje?
           <span class="text-[11px] font-semibold text-slate-700 block">18. Benchmark Okapi BM25 vs TF-IDF</span>
         </div>
 
-        <div class="border border-slate-200 rounded-xl p-2 hover:border-blue-300 transition cursor-pointer" onclick="openImageModal('/results/grafico_impacto_data_augmentation.png', 'Figura 19 — Impacto do Data Augmentation Sintético EDA')">
+        <div class="border border-slate-200 rounded-xl p-2 hover:border-blue-300 transition cursor-pointer" onclick="openImageModal('/results/grafico_impacto_data_augmentation.png', 'Figura 19 — Impacto do EDA: Protocolo sem Vazamento vs. Vazamento')">
           <img src="/results/grafico_impacto_data_augmentation.png" class="w-full h-20 object-cover rounded-lg mb-1" />
-          <span class="text-[11px] font-semibold text-slate-700 block">19. Impacto Data Augmentation EDA</span>
+          <span class="text-[11px] font-semibold text-slate-700 block">19. EDA: Sem Vazamento vs Vazamento</span>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-2 hover:border-blue-300 transition cursor-pointer" onclick="openImageModal('/results/grafico_bootstrap_intervalos_confianca.png', 'Figura 20 — Intervalos de Confiança por Bootstrap (n = 60, 10.000 reamostragens)')">
+          <img src="/results/grafico_bootstrap_intervalos_confianca.png" class="w-full h-20 object-cover rounded-lg mb-1" />
+          <span class="text-[11px] font-semibold text-slate-700 block">20. Bootstrap IC 95% (n = 60)</span>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-2 hover:border-blue-300 transition cursor-pointer" onclick="openImageModal('/results/grafico_risco_cobertura.png', 'Figura 21 — Curva Risco × Cobertura (Classificação Seletiva)')">
+          <img src="/results/grafico_risco_cobertura.png" class="w-full h-20 object-cover rounded-lg mb-1" />
+          <span class="text-[11px] font-semibold text-slate-700 block">21. Curva Risco × Cobertura</span>
         </div>
       </div>
     </div>
@@ -835,20 +863,20 @@ Como posso ajudar você hoje?
       if (!item) return;
 
       try {
-        await fetch('/api/feedback', {
+        const res = await fetch('/api/feedback', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             session_id: sessionId,
-            user_query: item.userQuery,
-            bot_response: item.botResponse,
-            predicted_intent: item.predictedIntent,
-            confidence: item.confidence,
-            feedback_score: score,
-            user_comment: comment || (score > 0 ? "Avaliação positiva (RLHF)" : "Correção informada pelo usuário"),
-            suggested_intent: correctedIntent
+            pergunta: item.userQuery,
+            intencao_predita: item.predictedIntent,
+            confianca: item.confidence,
+            avaliacao: score,
+            comentario: comment || (score > 0 ? "Avaliação positiva do usuário" : "Correção informada pelo usuário"),
+            intencao_corrigida: correctedIntent
           })
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
 
         const box = document.getElementById('feedback_box_' + msgId);
         if (box) {
@@ -900,7 +928,7 @@ Como posso ajudar você hoje?
         queueData.queue.forEach(item => {
           const tr = document.createElement('tr');
           tr.className = "hover:bg-slate-50 transition";
-          const scoreBadge = item.feedback_score > 0 
+          const scoreBadge = item.avaliacao_usuario > 0 
             ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">+1 (Útil)</span>`
             : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">-1 (Erro)</span>`;
           
@@ -909,20 +937,21 @@ Como posso ajudar você hoje?
             : (item.status === 'DESCARTADO' 
               ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">Descartado</span>`
               : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-700">Pendente</span>`);
+          const sugerida = item.intencao_corrigida || item.intencao_predita;
 
           tr.innerHTML = `
             <td class="p-3 font-mono font-bold text-slate-500">#${item.id}</td>
-            <td class="p-3 font-medium max-w-xs truncate" title="${escapeHtml(item.user_query)}">${escapeHtml(item.user_query)}</td>
-            <td class="p-3 font-mono text-slate-700">${item.predicted_intent}</td>
-            <td class="p-3 font-mono">${(item.confidence * 100).toFixed(1)}%</td>
+            <td class="p-3 font-medium max-w-xs truncate" title="${escapeHtml(item.pergunta)}">${escapeHtml(item.pergunta)}</td>
+            <td class="p-3 font-mono text-slate-700">${item.intencao_predita}</td>
+            <td class="p-3 font-mono">${(item.confianca_ia * 100).toFixed(1)}%</td>
             <td class="p-3">${scoreBadge}</td>
-            <td class="p-3 font-bold text-indigo-700 font-mono">${item.suggested_intent || '-'}</td>
+            <td class="p-3 font-bold text-indigo-700 font-mono">${item.intencao_corrigida || '-'}</td>
             <td class="p-3">${statusBadge}</td>
             <td class="p-3">
-              ${item.status === 'PENDENTE' ? `
+              ${item.status === 'PENDENTE_REVISAO' ? `
                 <div class="flex items-center space-x-1">
                   <select id="cur_select_${item.id}" class="text-[11px] p-1 border border-slate-200 rounded">
-                    <option value="${item.suggested_intent || item.predicted_intent}">Confirmar: ${item.suggested_intent || item.predicted_intent}</option>
+                    <option value="${sugerida}">Confirmar: ${sugerida}</option>
                     <option value="redefinicao_senha">redefinicao_senha</option>
                     <option value="problema_vpn_acesso">problema_vpn_acesso</option>
                     <option value="lentidao_sistema">lentidao_sistema</option>
@@ -954,9 +983,9 @@ Como posso ajudar você hoje?
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            feedback_id: feedbackId,
-            approved: approved,
-            corrected_intent: chosen
+            id: feedbackId,
+            aprovado: approved,
+            intencao_corrigida: chosen
           })
         });
         loadActiveLearning();
@@ -971,12 +1000,14 @@ Como posso ajudar você hoje?
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Retreinando...</span>`;
 
       try {
+        const t0 = performance.now();
         const res = await fetch('/api/active-learning/retrain', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' }
         });
         const data = await res.json();
-        alert(`🎉 Modelo Retreinado com Sucesso!\n\n• Amostras no Corpus: ${data.total_exemplos_treino}\n• Amostras RLHF Incorporadas: ${data.exemplos_adicionados_rlhf}\n• Latência do Treino: ${data.tempo_treinamento_ms.toFixed(2)} ms`);
+        const elapsed = performance.now() - t0;
+        alert(`Modelo retreinado com sucesso!\n\n• Amostras no corpus: ${data.total_amostras_treinadas}\n• Amostras aprovadas incorporadas: ${data.novas_amostras_adicionadas}\n• Tempo total (requisição + treino): ${elapsed.toFixed(0)} ms`);
         loadActiveLearning();
       } catch (err) {
         alert("Erro ao retreinar o modelo.");
@@ -1023,17 +1054,31 @@ Como posso ajudar você hoje?
       loadTickets();
     }
 
+    async function updateThresholdLive(val) {
+      try {
+        await fetch('/api/config/threshold', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ threshold: parseFloat(val) })
+        });
+        runLiveTests();
+      } catch (err) {
+        console.error("Erro ao atualizar limiar:", err);
+      }
+    }
+
     async function runLiveTests() {
       const btn = document.getElementById('btnRunTests');
       btn.disabled = true;
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Executando...</span>`;
 
       const spellcheckActive = document.getElementById('chkSpellcheck').checked;
+      const datasetChoice = document.getElementById('liveTestDataset') ? document.getElementById('liveTestDataset').value : 'test';
       try {
         const res = await fetch('/api/run-tests-live', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ apply_spellcheck: spellcheckActive })
+          body: JSON.stringify({ apply_spellcheck: spellcheckActive, dataset: datasetChoice })
         });
         const data = await res.json();
 
@@ -1041,6 +1086,8 @@ Como posso ajudar você hoje?
         document.getElementById('liveTestAcertos').innerText = `${data.acertos} / ${data.total_testes}`;
         document.getElementById('liveTestAccuracy').innerText = data.acuracia_global + '%';
         document.getElementById('liveTestFallback').innerText = data.taxa_fallback + '%';
+        document.getElementById('liveTestCoverage').innerText = (data.cobertura_escopo ?? 0) + '%';
+        document.getElementById('liveTestRisk').innerText = (data.risco_erro_confiante ?? 0) + '%';
 
         const tbody = document.getElementById('liveTestsTableBody');
         tbody.innerHTML = '';
@@ -1233,7 +1280,7 @@ Como posso ajudar você hoje?
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(str ?? '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function formatMarkdown(text) {

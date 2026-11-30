@@ -1,0 +1,233 @@
+{
+  "definicoes": {
+    "cobertura": "% das perguntas dentro do escopo respondidas sem fallback",
+    "risco": "% das respostas emitidas que estão erradas"
+  },
+  "curva_opcao_c_levenshtein": [
+    {
+      "limiar": 0.0,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.02,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.04,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.06,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.08,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.1,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.12,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.14,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.16,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.18,
+      "cobertura": 98.0,
+      "risco": 21.6
+    },
+    {
+      "limiar": 0.2,
+      "cobertura": 96.0,
+      "risco": 20.0
+    },
+    {
+      "limiar": 0.22,
+      "cobertura": 90.0,
+      "risco": 17.0
+    },
+    {
+      "limiar": 0.24,
+      "cobertura": 82.0,
+      "risco": 11.9
+    },
+    {
+      "limiar": 0.26,
+      "cobertura": 76.0,
+      "risco": 10.3
+    },
+    {
+      "limiar": 0.28,
+      "cobertura": 72.0,
+      "risco": 10.8
+    },
+    {
+      "limiar": 0.3,
+      "cobertura": 64.0,
+      "risco": 3.1
+    },
+    {
+      "limiar": 0.32,
+      "cobertura": 62.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.34,
+      "cobertura": 60.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.36,
+      "cobertura": 54.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.38,
+      "cobertura": 44.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.4,
+      "cobertura": 40.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.42,
+      "cobertura": 34.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.44,
+      "cobertura": 28.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.46,
+      "cobertura": 22.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.48,
+      "cobertura": 20.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.5,
+      "cobertura": 18.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.52,
+      "cobertura": 16.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.54,
+      "cobertura": 12.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.56,
+      "cobertura": 10.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.58,
+      "cobertura": 10.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.6,
+      "cobertura": 8.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.62,
+      "cobertura": 6.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.64,
+      "cobertura": 6.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.66,
+      "cobertura": 6.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.68,
+      "cobertura": 6.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.7,
+      "cobertura": 4.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.72,
+      "cobertura": 4.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.74,
+      "cobertura": 4.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.76,
+      "cobertura": 4.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.78,
+      "cobertura": 2.0,
+      "risco": 0.0
+    },
+    {
+      "limiar": 0.8,
+      "cobertura": 2.0,
+      "risco": 0.0
+    }
+  ],
+  "ponto_operacional_0_38": {
+    "limiar": 0.38,
+    "cobertura": 44.0,
+    "risco": 0.0
+  },
+  "modelos_sem_abstencao": {
+    "A: Regras (Regex)": {
+      "cobertura": 54.0,
+      "risco": 11.1
+    },
+    "B1: TF-IDF + Naive Bayes": {
+      "cobertura": 100.0,
+      "risco": 29.6
+    },
+    "B2: TF-IDF + SVM Linear": {
+      "cobertura": 100.0,
+      "risco": 27.8
+    }
+  },
+  "observacao": "Análise descritiva sobre o conjunto de estresse; o limiar 0.38 não foi reajustado com estes dados."
+}

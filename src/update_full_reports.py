@@ -1,4 +1,4 @@
-"""Script para sincronizar e compilar RELATORIO_TECNICO_A3.docx e RELATORIO_TECNICO_A3.pdf com 19 figuras científicas."""
+"""Script para sincronizar e compilar RELATORIO_TECNICO_A3.docx e RELATORIO_TECNICO_A3.pdf com todas as figuras científicas."""
 import os
 import docx
 from docx.shared import Inches, Pt, RGBColor
@@ -34,7 +34,9 @@ FIG_MAP = {
     "Figura 16": "grafico_curva_calibracao_ece.png",
     "Figura 17": "grafico_robustez_adversarial_ruido.png",
     "Figura 18": "grafico_benchmark_bm25_vs_tfidf.png",
-    "Figura 19": "grafico_impacto_data_augmentation.png"
+    "Figura 19": "grafico_impacto_data_augmentation.png",
+    "Figura 20": "grafico_bootstrap_intervalos_confianca.png",
+    "Figura 21": "grafico_risco_cobertura.png"
 }
 
 def generate_docx():
@@ -90,7 +92,7 @@ def generate_docx():
             # Inserir imagem correspondente
             matched_img = None
             for fig_key, img_file in FIG_MAP.items():
-                if line.startswith(fig_key):
+                if line.startswith(fig_key + " "):
                     matched_img = img_file
                     break
             
@@ -116,7 +118,7 @@ def generate_docx():
         i += 1
 
     doc.save(DOCX_PATH)
-    print(f"[OK] Gerado {DOCX_PATH} com 19 figuras incorporadas!")
+    print(f"[OK] Gerado {DOCX_PATH} com {len(FIG_MAP)} figuras incorporadas!")
 
 def generate_pdf():
     doc_pdf = SimpleDocTemplate(
@@ -194,16 +196,20 @@ def generate_pdf():
             story.append(Paragraph(line, caption_style))
             matched_img = None
             for fig_key, img_file in FIG_MAP.items():
-                if line.startswith(fig_key):
+                if line.startswith(fig_key + " "):
                     matched_img = img_file
                     break
             if matched_img:
                 img_path = os.path.join(RESULTS_DIR, matched_img)
                 if os.path.exists(img_path):
-                    if "radar" in matched_img:
-                        story.append(Image(img_path, width=280, height=280))
-                    else:
-                        story.append(Image(img_path, width=420, height=200))
+                    from reportlab.lib.utils import ImageReader
+                    iw, ih = ImageReader(img_path).getSize()
+                    max_w = 280 if "radar" in matched_img else 500
+                    w = min(max_w, 500)
+                    h = w * ih / iw
+                    if h > 330:
+                        h = 330; w = h * iw / ih
+                    story.append(Image(img_path, width=w, height=h))
                     story.append(Spacer(1, 6))
         elif line.startswith("• ") or line.startswith("Equipe:") or line.startswith("Repositório:") or line.startswith("Data"):
             story.append(Paragraph(line, meta_style))
@@ -213,7 +219,7 @@ def generate_pdf():
         i += 1
 
     doc_pdf.build(story)
-    print(f"[OK] Gerado {PDF_PATH} com 19 figuras em alta resolução!")
+    print(f"[OK] Gerado {PDF_PATH} com {len(FIG_MAP)} figuras em alta resolução!")
 
 if __name__ == "__main__":
     generate_docx()

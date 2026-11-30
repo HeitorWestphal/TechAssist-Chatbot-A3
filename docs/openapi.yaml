@@ -178,11 +178,137 @@ paths:
         '404':
           description: Protocolo não encontrado
 
+  /api/tickets/export/csv:
+    get:
+      summary: Exportar fila de chamados N2 em CSV
+      description: Gera download CSV com todos os chamados persistidos no SQLite para auditoria ITIL.
+      responses:
+        '200':
+          description: Arquivo CSV com separador padrão UTF-8
+
+  /api/config/threshold:
+    get:
+      summary: Consultar limiar operacional de confiança (θ)
+      responses:
+        '200':
+          description: Valor atual do limiar aplicado ao fallback
+    post:
+      summary: Ajustar dinamicamente o limiar operacional (Risco x Cobertura)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - threshold
+              properties:
+                threshold:
+                  type: number
+                  format: float
+                  minimum: 0.0
+                  maximum: 0.90
+                  example: 0.38
+      responses:
+        '200':
+          description: Limiar atualizado em tempo de execução
+        '400':
+          description: Limiar inválido ou fora do intervalo [0.00, 0.90]
+
+  /api/feedback:
+    post:
+      summary: Registrar feedback humano (+1/-1) sobre resposta do bot (RLHF)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - pergunta
+              properties:
+                session_id:
+                  type: string
+                pergunta:
+                  type: string
+                intencao_predita:
+                  type: string
+                confianca:
+                  type: number
+                avaliacao:
+                  type: integer
+                  enum: [1, -1]
+                comentario:
+                  type: string
+                intencao_corrigida:
+                  type: string
+      responses:
+        '200':
+          description: Feedback salvo na fila de curadoria
+
+  /api/feedback/stats:
+    get:
+      summary: Estatísticas consolidadas de feedback humano (RLHF)
+      responses:
+        '200':
+          description: Totais de positivos, negativos, pendentes e aprovados
+
+  /api/active-learning/queue:
+    get:
+      summary: Listar fila de curadoria de Aprendizado Ativo (RLHF)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [PENDENTE_REVISAO, APROVADO_TREINO, DESCARTADO]
+      responses:
+        '200':
+          description: Estatísticas e itens da fila de revisão
+
+  /api/active-learning/approve:
+    post:
+      summary: Aprovar ou descartar amostra na curadoria RLHF
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              properties:
+                id:
+                  type: integer
+                intencao_corrigida:
+                  type: string
+                aprovado:
+                  type: boolean
+                  default: true
+      responses:
+        '200':
+          description: Status da amostra atualizado
+
+  /api/active-learning/retrain:
+    post:
+      summary: Retreinar o classificador em tempo real com amostras RLHF aprovadas
+      responses:
+        '200':
+          description: Classificador atualizado sem downtime
+
+  /api/rigor-data:
+    get:
+      summary: Métricas estatísticas Bootstrap IC 95% e Curva Risco x Cobertura
+      responses:
+        '200':
+          description: Resultados JSON de rigor_estatistico.py
+
   /api/run-tests-live:
     post:
-      summary: Execução interativa da suite de 25 testes
+      summary: Execução interativa da suite de 25 testes (ou 60 casos de estresse)
       description: |
-        Dispara em tempo real a validação dos 25 casos de teste formais da A3 contra o modelo ativo, retornando acurácia global, taxa de fallback e relatório individual.
+        Dispara em tempo real a validação dos 25 casos de teste formais da A3 (ou 60 casos inéditos de estresse) contra o modelo ativo, retornando acurácia global, cobertura de escopo, risco de erro confiante e relatório individual.
       requestBody:
         content:
           application/json:
@@ -192,6 +318,10 @@ paths:
                 apply_spellcheck:
                   type: boolean
                   default: true
+                dataset:
+                  type: string
+                  enum: [test, stress]
+                  default: test
       responses:
         '200':
           description: Resultados da avaliação automatizada

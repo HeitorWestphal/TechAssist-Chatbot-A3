@@ -1,0 +1,128 @@
+{
+  "n_casos": 60,
+  "n_bootstrap": 10000,
+  "conjunto": "data/stress_test_dataset.csv",
+  "modelos": {
+    "A: Regras (Regex)": {
+      "acuracia": 56.7,
+      "ic95_acuracia": [
+        43.3,
+        68.3
+      ],
+      "resposta_errada_confiante": 5.0,
+      "ic95_resposta_errada": [
+        0.0,
+        11.7
+      ],
+      "acuracia_por_categoria": {
+        "Tipica": 100.0,
+        "Reformulacao": 53.3,
+        "Ortografia_Giria": 33.3,
+        "Ambiguidade": 10.0,
+        "Fora_Escopo": 100.0
+      }
+    },
+    "B1: TF-IDF + Naive Bayes": {
+      "acuracia": 73.3,
+      "ic95_acuracia": [
+        61.7,
+        85.0
+      ],
+      "resposta_errada_confiante": 26.7,
+      "ic95_resposta_errada": [
+        15.0,
+        38.3
+      ],
+      "acuracia_por_categoria": {
+        "Tipica": 90.0,
+        "Reformulacao": 100.0,
+        "Ortografia_Giria": 60.0,
+        "Ambiguidade": 50.0,
+        "Fora_Escopo": 60.0
+      }
+    },
+    "B2: TF-IDF + SVM Linear": {
+      "acuracia": 75.0,
+      "ic95_acuracia": [
+        63.3,
+        85.0
+      ],
+      "resposta_errada_confiante": 25.0,
+      "ic95_resposta_errada": [
+        15.0,
+        36.7
+      ],
+      "acuracia_por_categoria": {
+        "Tipica": 100.0,
+        "Reformulacao": 100.0,
+        "Ortografia_Giria": 60.0,
+        "Ambiguidade": 50.0,
+        "Fora_Escopo": 60.0
+      }
+    },
+    "C: Híbrido (sem Levenshtein)": {
+      "acuracia": 50.0,
+      "ic95_acuracia": [
+        36.7,
+        63.3
+      ],
+      "resposta_errada_confiante": 0.0,
+      "ic95_resposta_errada": [
+        0.0,
+        6.0
+      ],
+      "acuracia_por_categoria": {
+        "Tipica": 90.0,
+        "Reformulacao": 46.7,
+        "Ortografia_Giria": 13.3,
+        "Ambiguidade": 20.0,
+        "Fora_Escopo": 100.0
+      }
+    },
+    "C: Híbrido + Levenshtein": {
+      "acuracia": 53.3,
+      "ic95_acuracia": [
+        40.0,
+        65.0
+      ],
+      "resposta_errada_confiante": 0.0,
+      "ic95_resposta_errada": [
+        0.0,
+        6.0
+      ],
+      "acuracia_por_categoria": {
+        "Tipica": 90.0,
+        "Reformulacao": 46.7,
+        "Ortografia_Giria": 33.3,
+        "Ambiguidade": 10.0,
+        "Fora_Escopo": 100.0
+      }
+    }
+  },
+  "comparacoes_pareadas": {
+    "C+Lev vs B1: TF-IDF + Naive Bayes": {
+      "dif_acuracia_pp": -20.0,
+      "ic95_dif_acuracia": [
+        -35.0,
+        -5.0
+      ],
+      "dif_resposta_errada_pp": -26.7,
+      "ic95_dif_resposta_errada": [
+        -38.3,
+        -15.0
+      ]
+    },
+    "C+Lev vs B2: TF-IDF + SVM Linear": {
+      "dif_acuracia_pp": -21.7,
+      "ic95_dif_acuracia": [
+        -36.7,
+        -6.7
+      ],
+      "dif_resposta_errada_pp": -25.0,
+      "ic95_dif_resposta_errada": [
+        -36.7,
+        -15.0
+      ]
+    }
+  }
+}

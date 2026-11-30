@@ -167,6 +167,15 @@ def approve_feedback_for_training(feedback_id: int, intencao_corrigida: str) -> 
         conn.commit()
         return cursor.rowcount > 0
 
+def discard_feedback(feedback_id: int) -> bool:
+    """Descarta uma amostra da fila de curadoria (não será usada no treino)."""
+    init_db()
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("UPDATE active_learning_feedback SET status = 'DESCARTADO' WHERE id = ?", (feedback_id,))
+        conn.commit()
+        return cursor.rowcount > 0
+
 def get_feedback_stats() -> Dict[str, Any]:
     """Retorna estatísticas consolidadas de feedback e curadoria."""
     init_db()
@@ -180,10 +189,16 @@ def get_feedback_stats() -> Dict[str, Any]:
         negativos = cursor.fetchone()[0]
         cursor.execute("SELECT COUNT(*) FROM active_learning_feedback WHERE status = 'APROVADO_TREINO'")
         aprovados = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM active_learning_feedback WHERE status = 'PENDENTE_REVISAO'")
+        pendentes = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM active_learning_feedback WHERE status = 'DESCARTADO'")
+        descartados = cursor.fetchone()[0]
         return {
             "total_feedbacks": total,
             "positivos": positivos,
             "negativos": negativos,
+            "pendentes": pendentes,
+            "descartados": descartados,
             "aprovados_treino": aprovados,
             "satisfacao_percent": round((positivos / total * 100), 1) if total > 0 else 100.0
         }
