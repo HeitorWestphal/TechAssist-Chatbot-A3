@@ -1,0 +1,91 @@
+================================================================================
+ENTREGA FINAL A3 — PROJETO INTEGRADOR DE INTELIGÊNCIA ARTIFICIAL (40 PONTOS)
+Chatbot: TechAssist AI — Triagem e Suporte Técnico de TI (Nível 1)
+Data da Apresentação: 02/12/2026
+================================================================================
+
+1. IDENTIFICAÇÃO DA EQUIPE (TechAssist AI Solutions)
+--------------------------------------------------------------------------------
+• Heitor Della Barba Westphal  | RA: 1072410915 | @HeitorWestphal
+• Bruno Hudson Siebert Costa   | RA: 1072419878 | @BHSC1
+• Ian Santiago Silveira        | RA: 1072410937 | @SantiagoIanS
+• João Víctor Muniz da Silva   | RA: 1072413992 | @Muniz2504
+
+
+2. LINKS EXTERNOS OFICIAIS (REPOSITÓRIO, DRIVE E VÍDEO)
+--------------------------------------------------------------------------------
+• Pasta Completa no Google Drive (acesso público de leitura):
+  https://drive.google.com/drive/folders/1f-yn2P66zlAxM_5GsCHnFuTlB9zYr3we
+
+• Vídeo da Aplicação Funcionando (1min53s HD 1280x720, também incluso neste ZIP):
+  https://drive.google.com/file/d/19ZBcMucFSwF2AzyZS0Liu0QBAFuqfEy5/view
+
+• Repositório GitHub (código-fonte completo, histórico de commits e CI):
+  https://github.com/HeitorWestphal/TechAssist-Chatbot-A3
+
+
+3. ONDE ENCONTRAR CADA MATERIAL DENTRO DESTE ARQUIVO ZIP
+--------------------------------------------------------------------------------
+• Relatório Técnico Final (PDF — 20 páginas, 21 figuras científicas):
+  docs/RELATORIO_TECNICO_A3.pdf
+
+• Relatório Técnico Editável (Word DOCX):
+  docs/RELATORIO_TECNICO_A3.docx
+
+• Vídeo Demonstrativo da Aplicação Funcionando (8 capítulos explicados na tela):
+  Demo_TechAssist_A3.mp4
+
+• Apresentação de Slides da Defesa (21 slides):
+  docs/APRESENTACAO_DEFESA_A3.pptx
+
+• Planilha de Testes e Métricas + CSV dos 25 Testes Formais (R5):
+  results/Planilha_Testes_e_Metricas_A3.xlsx
+  results/test_execution_results.csv
+
+• Gráficos Científicos Individuais (21 imagens em 300 DPI):
+  results/*.png
+
+• Datasets e Base de Conhecimento (100% fictícios, conformidade LGPD):
+  data/knowledge_base.json      (8 intenções mapeadas)
+  data/training_dataset.csv     (110 sentenças rotuladas de treino)
+  data/test_dataset.csv         (25 casos formais do edital - R5)
+  data/stress_test_dataset.csv  (60 casos inéditos de estresse/robustez)
+  data/techassist.db            (Banco SQLite com tickets N2 e fila RLHF)
+
+• Código-Fonte Principal (IA/PLN, Web, API REST, CLI e Rigor Estatístico):
+  src/nlp_preprocessor.py       (Normalização NFKD, stopwords e Levenshtein)
+  src/intent_classifier.py      (TF-IDF n-grams + Regressão Logística + Cosseno)
+  src/bot_engine.py             (Motor conversacional multi-turnos + fallback)
+  src/database.py               (Persistência SQLite ITIL + fila Active Learning)
+  src/security_guardrails.py    (Proteção LGPD PII masking, SQLi e Jailbreak)
+  src/app_web.py                (Servidor Web Flask + Swagger /docs + /metrics)
+  src/rigor_estatistico.py      (Bootstrap 10k IC 95% e Curva Risco x Cobertura)
+  src/bm25_retriever.py         (Recuperação lexical Okapi BM25 vs TF-IDF)
+  src/mcp_server.py             (Servidor MCP JSON-RPC 2.0 Stdio)
+
+• Roteiro de Apresentação e Defesa Oral (8 minutos):
+  docs/GUIA_APRESENTACAO_DEFESA.md
+
+
+4. COMO EXECUTAR A APLICAÇÃO LOCALMENTE (SEM API PAGA OU TOKENS)
+--------------------------------------------------------------------------------
+• No Windows:
+  Dê duplo clique em: iniciar_web.bat
+  (Cria a venv, instala requirements.txt se necessário e abre http://localhost:5000)
+
+• No macOS / Linux:
+  Execute no terminal: ./iniciar_web.sh
+  (Cria a venv, instala requirements.txt se necessário e abre http://localhost:5000)
+
+• Para rodar os testes automatizados (54/54 PyTest aprovados):
+  Windows: executar_testes.bat
+  macOS/Linux: ./executar_testes.sh  ou  PYTHONPATH=. venv/bin/pytest tests/ -v
+
+• Interfaces e Endpoints após iniciar:
+  - Interface Web Completa (Chat N1, N2 SQLite, Test Runner, XAI, Ruído, RLHF):
+    http://localhost:5000
+  - Documentação Interativa Swagger UI (OpenAPI 3.0):
+    http://localhost:5000/docs
+  - Telemetria Prometheus:
+    http://localhost:5000/metrics
+================================================================================

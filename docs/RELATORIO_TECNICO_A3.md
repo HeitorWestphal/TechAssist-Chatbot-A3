@@ -10,8 +10,9 @@ Autores:
 • Bruno Hudson Siebert Costa (RA: 1072419878) — Engenharia de Dados, Persistência Relacional SQLite e DevOps (@BHSC1)
 • Ian Santiago Silveira (RA: 1072410937) — Motor de Diálogo Conversacional e Gestão de Sessões Multi-Turnos (@SantiagoIanS)
 • João Víctor Muniz da Silva (RA: 1072413992) — API RESTful Corporativa, Swagger UI e Validação Experimental (@Muniz2504)
-Repositório: https://github.com/HeitorWestphal/TechAssist-Chatbot-A3
-Vídeo Demonstrativo: https://youtu.be/INSERIR_LINK_APOS_UPLOAD (arquivo local pronto em Demo_TechAssist_A3.mp4)
+Repositório GitHub: https://github.com/HeitorWestphal/TechAssist-Chatbot-A3
+Pasta no Google Drive (Materiais Completos): https://drive.google.com/drive/folders/1f-yn2P66zlAxM_5GsCHnFuTlB9zYr3we
+Vídeo Demonstrativo: https://drive.google.com/file/d/19ZBcMucFSwF2AzyZS0Liu0QBAFuqfEy5/view (também incluso localmente em Demo_TechAssist_A3.mp4)
 Data de Apresentação e Entrega Final: 02 de Dezembro de 2026
 
 

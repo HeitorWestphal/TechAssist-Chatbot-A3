@@ -244,7 +244,7 @@ def generate_pdf():
                     img.hAlign = 'CENTER'
                     story.append(img)
                     story.append(Spacer(1, 8))
-        elif line.startswith(("Equipe:", "Autores:", "Repositório:", "Vídeo Demonstrativo:", "Data de ")):
+        elif line.startswith(("Equipe:", "Autores:", "Repositório", "Pasta no Google Drive", "Vídeo Demonstrativo:", "Data de ")):
             story.append(Paragraph(_md_to_reportlab_html(line), meta_style))
         elif line.startswith("• ") or re.match(r"^\d+\.\s", line):
             story.append(Paragraph(_md_to_reportlab_html(line), bullet_style))
